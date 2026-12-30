@@ -1,0 +1,42 @@
+# XenonRecomp config for the US default.xex with Title Update 3 applied (Title 454108B4, Media 1C48E402),
+# the only build the app runs. tools/tu3.py writes the patched default.xex to out/private/tu3;
+# generated code goes to out/recomp/ppc.
+[main]
+file_path = "../out/private/tu3/default.xex"
+out_directory_path = "../out/recomp/ppc"
+switch_table_file_path = "../out/recomp/switch_tables.toml"
+
+skip_lr = false
+skip_msr = false
+ctr_as_local = false
+xer_as_local = false
+reserved_as_local = false
+cr_as_local = false
+non_argument_as_local = false
+non_volatile_as_local = false
+
+# Register save/restore helpers (each found by a byte pattern that is unique in .text)
+restgprlr_14_address = 0x826E9650
+savegprlr_14_address = 0x826E9600
+restfpr_14_address = 0x826EC06C
+savefpr_14_address = 0x826EC020
+restvmx_14_address = 0x826EDFD8
+savevmx_14_address = 0x826EDD40
+restvmx_64_address = 0x826EE06C
+savevmx_64_address = 0x826EDDD4
+
+# The C library's: they become the host's.
+setjmp_address = 0x82D40600
+longjmp_address = 0x82D401C0
+
+# A table of the linker's or hypervisor's at the end of .text ("\\0HVE", then offsets), after the last routine.
+invalid_instructions = [
+    { data = 0x00485645, size = 0x804 }, # 83090DE0 to the end of .text (830915E4)
+]
+
+# Leaf routines (no .pdata) whose bounds the analysis can't work out.
+functions = [
+    # Reached only by a plain b from another routine.
+    { address = 0x8270F150, size = 0x40C },  # SwitchToFiber (src/runtime/fibers.cpp replaces it)
+    { address = 0x82311C60, size = 0xCC },  # the end of 82311C50, which 8230D960 jumps into
+]
